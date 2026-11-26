@@ -1,0 +1,85 @@
+name: validate
+
+# 每次 push / PR 都检查这个技能包还是「别人能直接用」的状态：
+#   1. 每个技能目录都有 SKILL.md，且 front matter 的 name 与目录名一致
+#   2. Python 脚本能编译
+#   3. 没有混进本机绝对路径或个人工作区名
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 检查 SKILL.md 的 front matter
+        shell: pwsh
+        run: |
+          $fail = 0
+          Get-ChildItem skills -Directory | ForEach-Object {
+            $dir = $_.Name
+            $md = Join-Path $_.FullName 'SKILL.md'
+            if (-not (Test-Path $md)) {
+              Write-Host "::error::$dir 缺 SKILL.md"
+              $script:fail = 1
+              return
+            }
+            $head = Get-Content $md -TotalCount 6 -Encoding UTF8
+            if (-not ($head -match ('^name:\s*' + [regex]::Escape($dir) + '\s*$'))) {
+              Write-Host "::error::$dir 的 front matter name 与目录名不一致"
+              $script:fail = 1
+            }
+            if (-not ($head -match '^description:\s*\S')) {
+              Write-Host "::error::$dir 缺 description"
+              $script:fail = 1
+            }
+            Write-Host "  通过：$dir"
+          }
+          if ($fail) { exit 1 }
+
+      - name: Python 脚本编译检查
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem skills -Recurse -Filter '*.py' -File
+          if (-not $files) { Write-Host '  没有 py 脚本'; exit 0 }
+          foreach ($f in $files) {
+            python -m py_compile $f.FullName
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::$($f.Name) 编译失败"
+              exit 1
+            }
+            Write-Host "  通过：$($f.Name)"
+          }
+
+      - name: 禁止本机绝对路径与个人工作区
+        shell: pwsh
+        run: |
+          # 允许出现在文档里作为「反例」说明的，用 allowlist 排除
+          $patterns = @(
+            'D:\\+AI工作区',
+            'C:\\+Users\\+[^\\]+\\+\.dsh',
+            'AI学校任务'
+          )
+          $fail = 0
+          Get-ChildItem . -Recurse -File -Include '*.md','*.py','*.ps1' |
+            Where-Object { $_.FullName -notmatch '\\\.git\\' } |
+            ForEach-Object {
+              $text = Get-Content $_.FullName -Raw -Encoding UTF8
+              foreach ($p in $patterns) {
+                if ($text -match $p) {
+                  Write-Host "::error file=$($_.FullName)::$($_.Name) 里出现了本机路径或私人工作区名"
+                  $script:fail = 1
+                }
+              }
+            }
+          if ($fail) { exit 1 }
+          Write-Host '  没有发现本机路径'
