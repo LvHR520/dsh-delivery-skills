@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# 运行时产物
+*.log
+
+# 任务目录（本技能包只放技能，不放实际任务）
+任务/
+out/
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
