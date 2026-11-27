@@ -117,7 +117,7 @@ def style_audit(paras, styles):
             print(f"        样式 {info['name'] or sid}：{'，'.join(flags)}（人眼正常，检查端/图片排版易出问题）")
 
 
-def main(path, name="吕昊冉"):
+def main(path, name=None):
     z = zipfile.ZipFile(path)
     styles = style_map(z)
     root = etree.fromstring(z.read("word/document.xml"))
@@ -198,7 +198,7 @@ def main(path, name="吕昊冉"):
         for i, sizes, colors, before, jc in sign_report:
             print(f"[落款] 第{i + 1}段 字号={sizes or '未写'} 颜色={colors or '未写'} 段前={before or '未写'} 对齐={jc}")
     else:
-        print("[落款] 未找到含姓名的落款段")
+        print("[落款] 未找到含姓名的落款段" if name else "[落款] 未提供姓名（第二个参数），跳过落款检查")
     print("-" * 52)
 
 
@@ -206,4 +206,5 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "吕昊冉")
+    # 第二个参数是姓名，用于定位落款；不传就跳过落款检查
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

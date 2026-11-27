@@ -23,7 +23,7 @@ Wallpaper Engine 播放列表早就能干这事，白干 25 分钟到几小时�
 ### 第 1 步：跑工具，扫工作区
 
 ```powershell
-. C:\Users\35364\bin\dsh-env.ps1
+. <你的环境脚本>.ps1   # 需要预置环境变量时执行；没有就删掉这行
 powershell -NoProfile -ExecutionPolicy Bypass -File "<skill>/survey.ps1" -Task <新任务目录> -Keywords 关键词1,关键词2
 ```
 

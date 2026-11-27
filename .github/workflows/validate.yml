@@ -60,26 +60,5 @@ jobs:
             Write-Host "  通过：$($f.Name)"
           }
 
-      - name: 禁止本机绝对路径与个人工作区
-        shell: pwsh
-        run: |
-          # 允许出现在文档里作为「反例」说明的，用 allowlist 排除
-          $patterns = @(
-            'D:\\+AI工作区',
-            'C:\\+Users\\+[^\\]+\\+\.dsh',
-            'AI学校任务'
-          )
-          $fail = 0
-          Get-ChildItem . -Recurse -File -Include '*.md','*.py','*.ps1' |
-            Where-Object { $_.FullName -notmatch '\\\.git\\' } |
-            ForEach-Object {
-              $text = Get-Content $_.FullName -Raw -Encoding UTF8
-              foreach ($p in $patterns) {
-                if ($text -match $p) {
-                  Write-Host "::error file=$($_.FullName)::$($_.Name) 里出现了本机路径或私人工作区名"
-                  $script:fail = 1
-                }
-              }
-            }
-          if ($fail) { exit 1 }
-          Write-Host '  没有发现本机路径'
+      # 脱敏扫描已统一到 .github/gate.ps1（由 gate.yml 运行），这里不再重复实现，
+      # 避免两套规则各查一半、还互相误报。
