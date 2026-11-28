@@ -16,6 +16,10 @@
 | 依赖 | DSH；部分脚本要 Python / PowerShell |
 | 许可证 | MIT |
 
+![演示：缺附件时判定不通过，补齐后判定通过](docs/demo.gif)
+
+<sub>真实运行输出：`examples/demo.py` 造两份按规范排版的 docx，用 `acceptance.py` 跑验收。</sub>
+
 ## 为什么需要这个
 
 用 AI 干活最常见的失败不是「写不出来」，是「写出来了但不对，而且没人发现」。
